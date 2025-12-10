@@ -526,3 +526,88 @@ select * from clientes limit 5
 select * from clientes order by nome asc limit 5
 
 select * from clientes offset 1
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- 09/12/2025
+
+
+create table LIVRARIA_LEITURA(
+	ID SERIAL primary key,
+	NOME VARCHAR(150) not null,
+	PRECO NUMERIC(10,2) not null check (preco >= 0)
+);
+
+create table CLIENTE_LEITURA(
+	ID SERIAL primary key,
+	NOME VARCHAR(150) not null,
+	EMAIL VARCHAR(150) not null check (EMAIL like '%@%'),
+	CIDADE VARCHAR(150),
+	ESTADO CHAR(2)
+);
+
+create table VENDAS_LEITURA(
+	ID SERIAL primary key,
+	CLIENTE_ID INT references CLIENTE_LEITURA(ID),
+	PRODUTO_ID INT references LIVRARIA_LEITURA(ID),
+	QUANTIDADE INT not null check (QUANTIDADE > 0),
+	DATA_VENDA DATE not null default current_date
+);
+
+insert into cliente_leitura(nome, email, cidade, estado)
+values ('Ana Paula', 'Ana@gmail.com', 'Natal', 'RN'),
+('Carlos Lima', 'Carlos@gmail.com', 'Mossoro', 'RN'),
+('Rodrigo Oliveira', 'rodrigo@gmail.com', 'São Paulo', 'SP'),
+('Fernanda Silva', 'nanda@gmail.com', 'Rio de Janeiro', 'RJ');
+
+insert into livraria_leitura(nome, preco)
+values ('Caderno', 25.55),
+('Caneta Azul Bic', 3.20),
+('Mochila', 89.90),
+('Lapiseira', 15.90);
+
+insert into vendas_leitura(cliente_id, produto_id, quantidade, data_venda)
+values (1, 1, 3, '2025-01-01'),
+(1,3,1, '2025-01-05'),
+(2,2,10, '2025-01-02'),
+(2,3,1, '2025-01-02'),
+(4,2,1, '2025-03-10');
+
+-- SABER A QUANTIDADE TOTAL DE PRODUTOS VENDIDOS
+
+select sum(quantidade) as total_itens_vendidos from vendas_leitura;
+
+-- SABER A MEDIA DO PRECO DE PRODTUTOS VENDIDOS
+
+select avg(preco) as media_precos from livraria_leitura;
+
+-- SABER QUAL PRODUTO É O MAIS CARO
+
+select max(preco) as maior_preco from livraria_leitura;
+
+-- SABER QUAL PRODUTO É O MAIS BARATO
+
+select min(preco) as maior_preco from livraria_leitura;
+
+-- SABER A QUANTIDADE DE CLIENTES
+
+select count(*) as quantidade_clientes from cliente_leitura;
+
+select cliente_id, sum(quantidade) as total_itens from vendas_leitura group by cliente_id;
+
+
+-- SUBCONSULTAS
+
+select * from livraria_leitura 
+where preco > (select avg(preco) from livraria leitura)
+
+
+
+
+
+
+
+
+
+
+
+
